@@ -1,54 +1,50 @@
 name: Kenning docs
-
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-
+  push: null
 env:
   UV_FROZEN: 1
   UV_PYTHON: 3.12
-
 jobs:
   inference-test:
     runs-on: ubuntu-latest
     steps:
-      - name: Free space in the runner
-        run: |
-          sudo rm -rf /usr/local/lib/android
-          sudo rm -rf /opt/ggc
-          sudo rm -rf /usr/local/.ghcup
-      - name: Checkout sources
-        uses: actions/checkout@v4
-        with:
-          lfs: true
-      - name: Checkout LFS objects
-        run: git lfs checkout
-      - name: Setup Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: 3.12
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-             gcc g++ build-essential cmake llvm protobuf-compiler \
-             libprotoc-dev libtinfo-dev zlib1g-dev libedit-dev libxml2-dev \
-             llvm curl wget fonts-lato
-          wget -qO- https://astral.sh/uv/install.sh | sh
-      - name: Run sample compilation and inference
-        run: |
-          uv venv
-          uv sync --extra tensorflow,docs,tvm,reports
-          source .venv/bin/activate
-          ./scripts/tvm-tensorflow-classification-cpu.sh
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: inferencetest
-          path: docs/source/generated
+    - name: Free space in the runner
+      run: 'sudo rm -rf /usr/local/lib/android
 
+        sudo rm -rf /opt/ggc
+
+        sudo rm -rf /usr/local/.ghcup
+
+        '
+    - name: Checkout sources
+      uses: actions/checkout@v4
+      with:
+        lfs: true
+    - name: Checkout LFS objects
+      run: git lfs checkout
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: 3.12
+    - name: Install dependencies
+      run: "sudo apt-get update\nsudo apt-get install -y \\\n   gcc g++ build-essential cmake llvm protobuf-compiler\
+        \ \\\n   libprotoc-dev libtinfo-dev zlib1g-dev libedit-dev libxml2-dev \\\n   llvm curl wget fonts-lato\n\
+        wget -qO- https://astral.sh/uv/install.sh | sh\n"
+    - name: Run sample compilation and inference
+      run: 'uv venv
+
+        uv sync --extra tensorflow,docs,tvm,reports
+
+        source .venv/bin/activate
+
+        ./scripts/tvm-tensorflow-classification-cpu.sh
+
+        '
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: inferencetest
+        path: docs/source/generated
   automl-test:
     runs-on: ubuntu-latest
     env:
@@ -56,47 +52,48 @@ jobs:
       REPORT_NAME: sample-automl.md
       DOCS_DIR: docs
     steps:
-      - name: Free space in the runner
-        run: |
-          sudo rm -rf /usr/local/lib/android
-          sudo rm -rf /opt/ggc
-          sudo rm -rf /usr/local/.ghcup
-      - name: Checkout sources
-        uses: actions/checkout@v4
-        with:
-          lfs: true
-      - name: Checkout LFS objects
-        run: git lfs checkout
-      - name: Setup Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: 3.12
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ccache curl device-tree-compiler dfu-util file \
-            g++-multilib gcc gcc-multilib git jq libmagic1 libsdl2-dev make ninja-build \
-            python3-dev python3-pip python3-setuptools python3-tk python3-wheel python3-venv \
-            mono-complete wget xxd xz-utils patch fonts-lato protobuf-compiler libicu-dev
-          FLATC_URL=https://github.com/google/flatbuffers/releases/download/v25.2.10/Linux.flatc.binary.g++-13.zip
-          wget ${FLATC_URL} -O flatc.zip
-          sudo unzip flatc.zip -d /usr/bin
-          rm flatc.zip
-          wget -qO- https://astral.sh/uv/install.sh | sh
-          uv tool install cmake==3.28.4
-      - name: Prepare Kenning Zephyr Runtime and run AutoML
-        run: |
-          source ./scripts/prepare-kenning-zephyr-runtime.sh
-          uv pip install ".[torch,anomaly_detection,auto_pytorch,tensorflow,litert,reports,renode,uart,tvm,zephyr]"
-          export AUTOML_SCENARIO_CONFIG=$(realpath ./scripts/configs/automl-scenario.yml)
-          export DOCS_DIR=$(realpath $DOCS_DIR)
-          ./scripts/zephyr-automl-report.sh
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: automltest
-          path: docs/source/generated
+    - name: Free space in the runner
+      run: 'sudo rm -rf /usr/local/lib/android
 
+        sudo rm -rf /opt/ggc
+
+        sudo rm -rf /usr/local/.ghcup
+
+        '
+    - name: Checkout sources
+      uses: actions/checkout@v4
+      with:
+        lfs: true
+    - name: Checkout LFS objects
+      run: git lfs checkout
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: 3.12
+    - name: Install dependencies
+      run: "sudo apt-get update\nsudo apt-get install -y --no-install-recommends ccache curl device-tree-compiler\
+        \ dfu-util file \\\n  g++-multilib gcc gcc-multilib git jq libmagic1 libsdl2-dev make ninja-build\
+        \ \\\n  python3-dev python3-pip python3-setuptools python3-tk python3-wheel python3-venv \\\n\
+        \  mono-complete wget xxd xz-utils patch fonts-lato protobuf-compiler libicu-dev\nFLATC_URL=https://github.com/google/flatbuffers/releases/download/v25.2.10/Linux.flatc.binary.g++-13.zip\n\
+        wget ${FLATC_URL} -O flatc.zip\nsudo unzip flatc.zip -d /usr/bin\nrm flatc.zip\nwget -qO- https://astral.sh/uv/install.sh\
+        \ | sh\nuv tool install cmake==3.28.4\n"
+    - name: Prepare Kenning Zephyr Runtime and run AutoML
+      run: 'source ./scripts/prepare-kenning-zephyr-runtime.sh
+
+        uv pip install ".[torch,anomaly_detection,auto_pytorch,tensorflow,litert,reports,renode,uart,tvm,zephyr]"
+
+        export AUTOML_SCENARIO_CONFIG=$(realpath ./scripts/configs/automl-scenario.yml)
+
+        export DOCS_DIR=$(realpath $DOCS_DIR)
+
+        ./scripts/zephyr-automl-report.sh
+
+        '
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: automltest
+        path: docs/source/generated
   riscv-zephelin-report:
     runs-on: ubuntu-latest
     env:
@@ -104,89 +101,95 @@ jobs:
       REPORT_NAME: sample-riscv-zephyr-tracing-report.md
       DOCS_DIR: docs
     steps:
-      - name: Free space in the runner
-        run: |
-          sudo rm -rf /usr/local/lib/android
-          sudo rm -rf /opt/ggc
-          sudo rm -rf /usr/local/.ghcup
-      - name: Checkout sources
-        uses: actions/checkout@v4
-        with:
-          lfs: true
-      - name: Checkout LFS objects
-        run: git lfs checkout
-      - name: Setup Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: 3.12
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ccache curl device-tree-compiler dfu-util file \
-            g++-multilib gcc gcc-multilib git jq libmagic1 libsdl2-dev make ninja-build \
-            python3-dev python3-pip python3-setuptools python3-tk python3-wheel python3-venv \
-            mono-complete wget xxd xz-utils patch fonts-lato protobuf-compiler libicu-dev
-          FLATC_URL=https://github.com/google/flatbuffers/releases/download/v25.2.10/Linux.flatc.binary.g++-13.zip
-          wget ${FLATC_URL} -O flatc.zip
-          sudo unzip flatc.zip -d /usr/bin
-          rm flatc.zip
-          wget -qO- https://astral.sh/uv/install.sh | sh
-          uv tool install cmake==3.28.4
-      - name: Prepare Kenning Zephyr Runtime and run evaluation
-        run: |
-          export OUTPUT_DIR=$(realpath $DOCS_DIR)
-          export SCENARIO_PATH=$(realpath ./scripts/configs/zephyr-tvm-magic-wand-hifive-unmatched-report.yml)
-          source ./scripts/prepare-kenning-zephyr-runtime.sh
-          uv pip install ".[torch,tvm,tensorflow,reports,renode,uart]"
-          uv pip install -r $ZEPHYR_WORKSPACE/zephelin/requirements.txt
-          ./scripts/zephyr-tvm-magic-wand-hifive-unmatched-report.sh
-          cp $OUTPUT_DIR/source/zephyr_traces_report.html $OUTPUT_DIR/source/generated/
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: riscvzephelinreport
-          path: docs/source/generated
+    - name: Free space in the runner
+      run: 'sudo rm -rf /usr/local/lib/android
 
+        sudo rm -rf /opt/ggc
+
+        sudo rm -rf /usr/local/.ghcup
+
+        '
+    - name: Checkout sources
+      uses: actions/checkout@v4
+      with:
+        lfs: true
+    - name: Checkout LFS objects
+      run: git lfs checkout
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: 3.12
+    - name: Install dependencies
+      run: "sudo apt-get update\nsudo apt-get install -y --no-install-recommends ccache curl device-tree-compiler\
+        \ dfu-util file \\\n  g++-multilib gcc gcc-multilib git jq libmagic1 libsdl2-dev make ninja-build\
+        \ \\\n  python3-dev python3-pip python3-setuptools python3-tk python3-wheel python3-venv \\\n\
+        \  mono-complete wget xxd xz-utils patch fonts-lato protobuf-compiler libicu-dev\nFLATC_URL=https://github.com/google/flatbuffers/releases/download/v25.2.10/Linux.flatc.binary.g++-13.zip\n\
+        wget ${FLATC_URL} -O flatc.zip\nsudo unzip flatc.zip -d /usr/bin\nrm flatc.zip\nwget -qO- https://astral.sh/uv/install.sh\
+        \ | sh\nuv tool install cmake==3.28.4\n"
+    - name: Prepare Kenning Zephyr Runtime and run evaluation
+      run: 'export OUTPUT_DIR=$(realpath $DOCS_DIR)
+
+        export SCENARIO_PATH=$(realpath ./scripts/configs/zephyr-tvm-magic-wand-hifive-unmatched-report.yml)
+
+        source ./scripts/prepare-kenning-zephyr-runtime.sh
+
+        uv pip install ".[torch,tvm,tensorflow,reports,renode,uart]"
+
+        uv pip install -r $ZEPHYR_WORKSPACE/zephelin/requirements.txt
+
+        ./scripts/zephyr-tvm-magic-wand-hifive-unmatched-report.sh
+
+        cp $OUTPUT_DIR/source/zephyr_traces_report.html $OUTPUT_DIR/source/generated/
+
+        '
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: riscvzephelinreport
+        path: docs/source/generated
   docs-generation:
     runs-on: ubuntu-latest
-    needs: [inference-test, automl-test, riscv-zephelin-report]
+    needs:
+    - inference-test
+    - automl-test
+    - riscv-zephelin-report
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-      - uses: actions/setup-python@v6
-        with:
-          python-version: 3.12
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y texlive-full pandoc fonts-lato
-          wget -qO- https://astral.sh/uv/install.sh | sh
-          uv venv
-          uv sync --extra docs
-      - name: Generate documentation
-        run: |
-          source .venv/bin/activate
-          cp -r inferencetest docs/source/generated
-          cp -r automltest/. docs/source/generated
-          cp -r riscvzephelinreport/. docs/source/generated
-          cd docs
-          make html latexpdf
-          cp build/latex/*.pdf build/html/
-          cp -r ../riscvzephelinreport/zephyr_traces_report.html build/html/
-      - uses: actions/upload-artifact@v4
-        with:
-          name: gh-page
-          path: docs/build/html
-      - name: Deploy to Github Pages
-        if: github.event_name == 'push'
-        run: |
-          cd docs/build/html
-          touch .nojekyll
-          git init
-          cp ../../../.git/config ./.git/config
-          git add .
-          git config --local user.email "push@gha"
-          git config --local user.name "GHA"
-          git commit -am "update ${{ github.sha }}"
-          git push -u origin +HEAD:gh-pages
-          rm -rf .git
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v4
+    - uses: actions/setup-python@v6
+      with:
+        python-version: 3.12
+    - name: Install dependencies
+      run: 'sudo apt-get update
+
+        sudo apt-get install -y texlive-full pandoc fonts-lato
+
+        wget -qO- https://astral.sh/uv/install.sh | sh
+
+        uv venv
+
+        uv sync --extra docs
+
+        '
+    - name: Generate documentation
+      run: 'source .venv/bin/activate
+
+        cp -r inferencetest docs/source/generated
+
+        cp -r automltest/. docs/source/generated
+
+        cp -r riscvzephelinreport/. docs/source/generated
+
+        cd docs
+
+        make html latexpdf
+
+        cp build/latex/*.pdf build/html/
+
+        cp -r ../riscvzephelinreport/zephyr_traces_report.html build/html/
+
+        '
+    - uses: actions/upload-artifact@v4
+      with:
+        name: gh-page
+        path: docs/build/html
